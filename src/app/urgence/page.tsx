@@ -1,6 +1,9 @@
+import { EmergencyReturn } from "@/components/EmergencyReturn";
+
 export default function EmergencyPage() {
   return (
     <article className="stack">
+      <EmergencyReturn />
       <header>
         <p className="kicker">À lire en premier</p>
         <h1>Danger immédiat</h1>
@@ -51,7 +54,7 @@ export default function EmergencyPage() {
         Depuis un téléphone portable, composez 117, 113, 118 ou 119. Depuis un fixe, les
         correspondants sont 17, 13, 18 et 19. Le 116 est la ligne d’assistance aux enfants en
         détresse. Les coordonnées exactes doivent être configurées et validées par chaque
-        établissement avant toute mise en production.
+        établissement avant l’ouverture du service.
       </p>
     </article>
   );

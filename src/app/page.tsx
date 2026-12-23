@@ -42,8 +42,8 @@ export default function HomePage() {
             <div>
               <strong>Vous contactez les référents</strong>
               <p className="muted">
-                Vous pouvez envoyer un signalement identifié. Les référents de votre établissement
-                le reçoivent et le traitent. La messagerie chiffrée n’est pas encore activée.
+                Vous pouvez envoyer un signalement en indiquant votre nom, ou anonymement. Ils
+                le reçoivent et le traitent. Vous pouvez ensuite échanger des messages privés.
               </p>
             </div>
           </li>
@@ -55,16 +55,17 @@ export default function HomePage() {
           <h2>Ce que vous pouvez attendre</h2>
           <ul>
             <li>Un espace réservé à votre établissement.</li>
-            <li>Des droits vérifiés par le serveur, pas seulement par l’écran.</li>
+            <li>Chaque personne ne voit que ce qui la concerne.</li>
             <li>Une page d’urgence accessible depuis n’importe quelle vue.</li>
           </ul>
         </article>
         <article className="panel">
           <h2>Limites actuelles</h2>
           <ul>
-            <li>Les messages chiffrés de bout en bout ne sont pas encore activés.</li>
-            <li>Le mode anonyme cryptographique n’est pas encore activé.</li>
-            <li>Un appareil déjà ouvert ou compromis reste un risque.</li>
+            <li>
+              Un élève peut signaler en indiquant son nom, ou anonymement.
+            </li>
+            <li>Un appareil déjà ouvert par quelqu’un d’autre reste un risque.</li>
           </ul>
         </article>
       </section>

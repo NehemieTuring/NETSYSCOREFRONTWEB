@@ -29,10 +29,6 @@ export default function ChangePasswordPage() {
         headers: { "X-CSRF-TOKEN": csrf },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      if (result.status === "MFA_ENROLLMENT_REQUIRED") {
-        router.push("/mfa");
-        return;
-      }
       router.push("/espace");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Changement impossible");

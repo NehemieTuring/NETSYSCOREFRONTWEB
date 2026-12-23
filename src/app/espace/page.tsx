@@ -3,8 +3,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeviceList } from "@/components/DeviceList";
-import { NotificationList } from "@/components/NotificationList";
 import { OfficerQueue } from "@/components/OfficerQueue";
 import { StudentReports } from "@/components/StudentReports";
 import { api, fetchCsrf } from "@/lib/api";
@@ -28,13 +26,9 @@ export default function WorkspacePage() {
           router.replace("/mot-de-passe");
           return;
         }
-        if (user.mfaRequired && !user.mfaEnabled) {
-          router.replace("/mfa");
-          return;
-        }
         setMe(user);
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Session requise"));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Connexion requise"));
   }, [router]);
 
   async function logout() {
@@ -49,7 +43,7 @@ export default function WorkspacePage() {
   if (error) {
     return (
       <section className="form-card stack">
-        <h1>Session requise</h1>
+        <h1>Connexion requise</h1>
         <p className="muted">{error}</p>
         <Link href="/connexion" className="btn btn-primary">
           Se connecter
@@ -73,8 +67,8 @@ export default function WorkspacePage() {
             : me.role === "SCHOOL_ADMIN"
               ? "Créez les comptes des référents et des élèves de votre établissement."
               : me.role === "REFERRAL_OFFICER"
-                ? "Traitez les signalements identifiés de votre établissement."
-                : "Déposez un signalement identifié et suivez son traitement."}
+                ? "Traitez les signalements de votre établissement."
+                : "Déposez un signalement en indiquant votre nom, ou anonymement, puis suivez son traitement."}
         </p>
         <div className="actions">
           <Link href="/urgence" className="btn">
@@ -86,12 +80,10 @@ export default function WorkspacePage() {
         </div>
       </section>
 
-      <NotificationList />
       {me.role === "SUPER_ADMIN" && <SuperAdminPanel />}
       {me.role === "SCHOOL_ADMIN" && me.schoolId && <SchoolAdminPanel schoolId={me.schoolId} />}
-      {me.role === "STUDENT" && <StudentReports />}
-      {me.role === "REFERRAL_OFFICER" && <OfficerQueue officerId={me.id} />}
-      <DeviceList />
+      {me.role === "STUDENT" && me.schoolId && <StudentReports schoolId={me.schoolId} />}
+      {me.role === "REFERRAL_OFFICER" && <OfficerQueue />}
     </div>
   );
 }
@@ -232,7 +224,7 @@ function SchoolAdminPanel({ schoolId }: { schoolId: string }) {
       setUsers(refreshed);
       setMessage("Accès retiré.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Révocation impossible");
+      setError(err instanceof Error ? err.message : "Impossible de retirer l’accès");
     } finally {
       setPending(false);
     }
@@ -268,7 +260,7 @@ function SchoolAdminPanel({ schoolId }: { schoolId: string }) {
       <form className="panel stack" onSubmit={onSubmit}>
         <h2>Nouveau compte</h2>
         <p className="muted">
-          L’identifiant est l’e-mail. Le mot de passe est généré par le serveur et envoyé à la
+          L’identifiant est l’e-mail. Le mot de passe est créé automatiquement et envoyé à la
           personne.
         </p>
         <div className="field">

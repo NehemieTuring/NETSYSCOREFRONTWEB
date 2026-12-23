@@ -4,30 +4,29 @@ import { useEffect, useState } from "react";
 import { AttachmentPanel } from "@/components/AttachmentPanel";
 import { ConversationPanel } from "@/components/ConversationPanel";
 import { api, fetchCsrf } from "@/lib/api";
-import { NEXT_STATUS, categoryLabel, severityLabel, statusLabel } from "@/lib/reportLabels";
-import type {
-  DashboardSummaryResponse,
-  OfficerSummaryResponse,
-  ReportResponse,
-} from "@/contracts";
+import {
+  NEXT_STATUS,
+  categoryLabel,
+  reporterModeLabel,
+  reporterNameLabel,
+  severityLabel,
+  statusLabel,
+} from "@/lib/reportLabels";
+import type { DashboardSummaryResponse, ReportResponse } from "@/contracts";
 
-export function OfficerQueue({ officerId }: { officerId: string }) {
+export function OfficerQueue() {
   const [reports, setReports] = useState<ReportResponse[]>([]);
-  const [officers, setOfficers] = useState<OfficerSummaryResponse[]>([]);
   const [summary, setSummary] = useState<DashboardSummaryResponse | null>(null);
   const [selected, setSelected] = useState<ReportResponse | null>(null);
-  const [assignee, setAssignee] = useState(officerId);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function refresh() {
-    const [list, people, dash] = await Promise.all([
+    const [list, dash] = await Promise.all([
       api<ReportResponse[]>("/api/v1/reports"),
-      api<OfficerSummaryResponse[]>("/api/v1/officers"),
       api<DashboardSummaryResponse>("/api/v1/dashboard/summary"),
     ]);
     setReports(list);
-    setOfficers(people);
     setSummary(dash);
   }
 
@@ -42,7 +41,6 @@ export function OfficerQueue({ officerId }: { officerId: string }) {
     try {
       const report = await api<ReportResponse>(`/api/v1/reports/${id}`);
       setSelected(report);
-      setAssignee(report.assignedOfficerId ?? officerId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Dossier indisponible");
     }
@@ -92,7 +90,7 @@ export function OfficerQueue({ officerId }: { officerId: string }) {
                 <li key={report.id}>
                   <button type="button" className="linkish" onClick={() => void openReport(report.id)}>
                     <strong>
-                      {categoryLabel(report.category)} · {report.reporterDisplayName}
+                      {categoryLabel(report.category)} · {reporterNameLabel(report)}
                     </strong>
                     <span className="muted">
                       {statusLabel(report.status)} · {severityLabel(report.severity)}
@@ -110,8 +108,10 @@ export function OfficerQueue({ officerId }: { officerId: string }) {
           ) : (
             <>
               <p className="muted">
-                Signalement identifié de {selected.reporterDisplayName}. Le dépôt d’enveloppes est
-                prêt. Le chiffrement de bout en bout n’est pas activé.
+                {selected.reporterMode === "ANONYMOUS"
+                  ? "Signalement envoyé anonymement. L’identité de l’élève n’est pas transmise."
+                  : `Signalement identifié de ${reporterNameLabel(selected)}.`}{" "}
+                Vous pouvez échanger des messages privés dans ce dossier.
               </p>
               {selected.severity === "IMMEDIATE" && (
                 <p className="alert">
@@ -122,35 +122,8 @@ export function OfficerQueue({ officerId }: { officerId: string }) {
               <p>{selected.narrative}</p>
               <p className="muted">
                 {statusLabel(selected.status)} · {severityLabel(selected.severity)}
-                {selected.assignedOfficerName ? ` · ${selected.assignedOfficerName}` : " · Non affecté"}
               </p>
-              <div className="field">
-                <label htmlFor="assignee">Affecter à</label>
-                <select
-                  id="assignee"
-                  value={assignee}
-                  onChange={(e) => setAssignee(e.target.value)}
-                >
-                  {officers.map((officer) => (
-                    <option key={officer.id} value={officer.id}>
-                      {officer.displayName}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <div className="actions">
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={pending}
-                  onClick={() =>
-                    void mutate(`/api/v1/reports/${selected.id}/assignments`, "POST", {
-                      officerId: assignee,
-                    })
-                  }
-                >
-                  Enregistrer l’affectation
-                </button>
                 {next && (
                   <button
                     type="button"
@@ -175,7 +148,7 @@ export function OfficerQueue({ officerId }: { officerId: string }) {
                       })
                     }
                   >
-                    Escalader
+                    Marquer comme plus grave
                   </button>
                 )}
               </div>

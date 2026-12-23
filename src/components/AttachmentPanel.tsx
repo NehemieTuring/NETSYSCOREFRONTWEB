@@ -1,13 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { api, apiBytes, apiForm, fetchCsrf } from "@/lib/api";
-import {
-  decryptAttachment,
-  encryptAttachment,
-  readAttachmentKey,
-  rememberAttachmentKey,
-} from "@/lib/attachmentCrypto";
+import { api, apiBytes } from "@/lib/api";
+import { decryptAttachment, readAttachmentKey } from "@/lib/attachmentCrypto";
+import { uploadReportAttachment } from "@/lib/uploadAttachment";
 import type { AttachmentResponse } from "@/contracts";
 
 export function AttachmentPanel({ reportId }: { reportId: string }) {
@@ -33,22 +29,7 @@ export function AttachmentPanel({ reportId }: { reportId: string }) {
     setPending(true);
     setError(null);
     try {
-      const { packed, rawKey } = await encryptAttachment(file);
-      const csrf = await fetchCsrf();
-      const form = new FormData();
-      form.append(
-        "ciphertext",
-        new Blob([packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)], {
-          type: "application/octet-stream",
-        }),
-        "blob.bin",
-      );
-      const created = await apiForm<AttachmentResponse>(
-        `/api/v1/reports/${reportId}/attachments`,
-        form,
-        csrf,
-      );
-      rememberAttachmentKey(created.id, rawKey);
+      await uploadReportAttachment(reportId, file);
       input.value = "";
       await refresh();
     } catch (err) {
@@ -64,7 +45,7 @@ export function AttachmentPanel({ reportId }: { reportId: string }) {
       const key = readAttachmentKey(id);
       if (!key) {
         throw new Error(
-          "La clé de ce fichier n’est pas sur cet appareil. Le partage E2EE n’est pas encore actif.",
+          "Ce fichier ne peut être ouvert que sur l’appareil qui l’a envoyé.",
         );
       }
       const packed = await apiBytes(`/api/v1/attachments/${id}`);
@@ -80,9 +61,10 @@ export function AttachmentPanel({ reportId }: { reportId: string }) {
     <section className="stack">
       <h3>Pièces jointes</h3>
       <p className="muted">
-        Le fichier est chiffré sur cet appareil avant l’envoi. Le serveur ne stocke que le
-        ciphertext. Les autres membres ne peuvent pas encore l’ouvrir : le partage de clé attend
-        l’activation E2EE.
+        Le fichier est protégé sur cet appareil avant l’envoi. Les photos perdent leur lieu et
+        leurs autres informations cachées avant l’envoi. Pour l’instant, seule la personne
+        qui l’a envoyé peut le rouvrir, dans le même navigateur. Utilisez « Ouvrir sur cet
+        appareil » pour le relire ici.
       </p>
       <form className="stack" onSubmit={(event) => void onSubmit(event)}>
         <div className="field">
@@ -90,7 +72,7 @@ export function AttachmentPanel({ reportId }: { reportId: string }) {
           <input id={`file-${reportId}`} name="file" type="file" required />
         </div>
         <button type="submit" className="btn" disabled={pending}>
-          {pending ? "Chiffrement…" : "Envoyer le fichier chiffré"}
+          {pending ? "Envoi…" : "Envoyer le fichier"}
         </button>
       </form>
       {items.length === 0 ? (
@@ -99,7 +81,7 @@ export function AttachmentPanel({ reportId }: { reportId: string }) {
         <ul className="plain-list">
           {items.map((item) => (
             <li key={item.id}>
-              <span>Fichier chiffré · {item.byteSize} octets</span>
+              <span>Fichier protégé</span>
               <button type="button" className="btn" onClick={() => void openLocal(item.id)}>
                 Ouvrir sur cet appareil
               </button>

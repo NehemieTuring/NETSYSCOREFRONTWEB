@@ -31,7 +31,7 @@ export function severityLabel(severity: ReportSeverity) {
 export function statusLabel(status: ReportStatus) {
   switch (status) {
     case "DRAFT":
-      return "Brouillon";
+      return "Non envoyé";
     case "SUBMITTED":
       return "Envoyé";
     case "RECEIVED":
@@ -45,6 +45,17 @@ export function statusLabel(status: ReportStatus) {
     default:
       return "Clôturé";
   }
+}
+
+export function reporterModeLabel(mode: "IDENTIFIED" | "ANONYMOUS") {
+  return mode === "ANONYMOUS" ? "Anonyme auprès des référents" : "Identifié";
+}
+
+export function reporterNameLabel(report: { reporterMode: "IDENTIFIED" | "ANONYMOUS"; reporterDisplayName: string | null }) {
+  if (report.reporterMode === "ANONYMOUS" && !report.reporterDisplayName) {
+    return "Élève anonyme";
+  }
+  return report.reporterDisplayName ?? "Élève";
 }
 
 export const NEXT_STATUS: Partial<Record<ReportStatus, ReportStatus>> = {

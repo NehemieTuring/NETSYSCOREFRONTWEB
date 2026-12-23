@@ -103,7 +103,7 @@ export interface ReportStatusEventResponse {
 export interface ReportResponse {
   id: string;
   schoolId: string;
-  reporterMode: "IDENTIFIED";
+  reporterMode: "IDENTIFIED" | "ANONYMOUS";
   category: ReportCategory;
   severity: ReportSeverity;
   narrative: string;
@@ -128,7 +128,7 @@ export interface OfficerSummaryResponse {
 }
 
 export interface ConversationMemberResponse {
-  userId: string;
+  userId: string | null;
   displayName: string | null;
   memberRole: "STUDENT" | "OFFICER";
   joinedAt: string;
@@ -148,8 +148,15 @@ export interface ConversationResponse {
 export interface EnvelopeResponse {
   id: string;
   conversationId: string;
-  senderId: string;
+  senderId: string | null;
   ciphertext: string;
+  createdAt: string;
+}
+
+export interface KeyPackageResponse {
+  id: string;
+  userId: string;
+  packageBytes: string;
   createdAt: string;
 }
 
@@ -172,12 +179,4 @@ export interface NotificationResponse {
   body: string;
   createdAt: string;
   readAt: string | null;
-}
-
-export interface DeviceResponse {
-  id: string;
-  platform: string;
-  status: string;
-  lastSeenAt: string | null;
-  createdAt: string;
 }

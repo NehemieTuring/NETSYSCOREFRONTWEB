@@ -20,7 +20,7 @@ function fromBase64(value: string): Uint8Array {
 
 export async function encryptAttachment(file: File): Promise<{ packed: Uint8Array<ArrayBuffer>; rawKey: ArrayBuffer }> {
   if (!globalThis.crypto?.subtle) {
-    throw new Error("Le chiffrement local n'est pas disponible sur cet appareil.");
+    throw new Error("La protection des fichiers n’est pas disponible sur cet appareil.");
   }
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, [
     "encrypt",

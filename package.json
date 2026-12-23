@@ -9,6 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@cloudflare/blindrsa-ts": "^0.4.4",
+    "@noble/curves": "^2.5.2",
+    "@semaphore-protocol/group": "^4.14.5",
+    "@semaphore-protocol/identity": "^4.14.5",
+    "@semaphore-protocol/proof": "^4.14.5",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
